@@ -1,4 +1,9 @@
-import express, { type Express, type Request, type Response } from "express";
+import express, {
+  type Express,
+  type NextFunction,
+  type Request,
+  type Response
+} from "express";
 import { pool, testConnection } from "./db/connection.js";
 import type { CreateProductRequest, Product } from "./types/product.js";
 import type {
@@ -6,6 +11,35 @@ import type {
   Transaction,
   TransactionItem,
 } from "./types/transaction.js";
+import multer from "multer";
+import { createClient } from "@supabase/supabase-js";
+
+const supabaseUrl = process.env.SUPABASE_URL;
+const supabaseSecretKey = process.env.SUPABASE_SECRET_KEY;
+
+if (!supabaseUrl || !supabaseSecretKey) {
+  throw new Error(
+    "SUPABASE_URL dan SUPABASE_SECRET_KEY wajib diisi di backend/.env",
+  );
+}
+
+const supabase = createClient(supabaseUrl, supabaseSecretKey, {
+  auth: { persistSession: false },
+});
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 2 * 1024 * 1024 },
+  fileFilter: (req, file, callback) => {
+    const allowedMimeTypes = ["image/jpeg", "image/png", "image/webp"];
+
+    if (allowedMimeTypes.includes(file.mimetype)) {
+      callback(null, true);
+    } else {
+      callback(new Error("Format gambar harus JPG, PNG, atau WebP"));
+    }
+  },
+});
 
 const app: Express = express();
 const PORT = 3000;
@@ -138,6 +172,69 @@ app.delete("/api/products/:id", async (req: Request, res: Response) => {
     console.error("Gagal menghapus product:", error);
     res.status(500).json({ message: "Gagal menghapus product" });
   }
+});
+
+app.post(
+  "/api/uploads",
+  upload.single("image"),
+  async (req: Request, res: Response) => {
+    try {
+      if (!req.file) {
+        res
+          .status(400)
+          .json({ message: "File gambar wajib dikirim dengan field image" });
+        return;
+      }
+
+      const extension =
+        req.file.mimetype === "image/jpeg"
+          ? "jpg"
+          : req.file.mimetype === "image/png"
+            ? "png"
+            : "webp";
+      const fileName = `${Date.now()}-${Math.floor(Math.random() * 1_000_000_000)}.${extension}`;
+      const filePath = `products/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("product-images")
+        .upload(filePath, req.file.buffer, {
+          contentType: req.file.mimetype,
+        });
+
+      if (uploadError) {
+        console.error("Gagal upload gambar:", uploadError);
+        res.status(500).json({ message: "Gagal upload gambar" });
+        return;
+      }
+
+      const { data } = supabase.storage
+        .from("product-images")
+        .getPublicUrl(filePath);
+
+      res.status(201).json({ url: data.publicUrl });
+    } catch (error) {
+      console.error("Gagal upload gambar:", error);
+      res.status(500).json({ message: "Gagal upload gambar" });
+    }
+  },
+);
+
+app.use((error: Error, _req: Request, res: Response, next: NextFunction) => {
+  if (error instanceof multer.MulterError) {
+    const message =
+      error.code === "LIMIT_FILE_SIZE"
+        ? "Ukuran gambar maksimal 2 MB"
+        : error.message;
+    res.status(400).json({ message });
+    return;
+  }
+
+  if (error.message === "Format gambar harus JPG, PNG, atau WebP") {
+    res.status(400).json({ message: error.message });
+    return;
+  }
+
+  next(error);
 });
 
 app.get("/api/transactions", async (req: Request, res: Response) => {
