@@ -80,6 +80,33 @@ function App() {
     setCart((prev) => prev.filter((item) => item.id !== id))
   }
 
+  const deleteProduct = async (product: Product) => {
+    const confirmed = window.confirm(`Hapus produk "${product.name}"?`)
+    if (!confirmed) return
+
+    try {
+      const response = await fetch(`/api/products/${product.id}`, {
+        method: 'DELETE',
+      })
+
+      if (!response.ok) {
+        const errorData = (await response.json()) as { message: string }
+        throw new Error(errorData.message)
+      }
+
+      if (editingProduct?.id === product.id) {
+        setEditingProduct(null)
+      }
+      removeFromCart(product.id)
+      await loadProducts()
+    }
+    catch (error) {
+      window.alert(
+        error instanceof Error ? error.message : 'Gagal menghapus produk'
+      )
+    }
+  }
+
   const updateQuantity = (id: number, quantity: number) => {
     if (quantity < 1) return
     setCart((prev) =>
@@ -165,7 +192,7 @@ function App() {
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {products.map((product) => (
-                <ProductCard key={product.id} product={product} onAddToCart={addToCart} onEdit={(product) => setEditingProduct(product)} />
+                <ProductCard key={product.id} product={product} onAddToCart={addToCart} onEdit={(product) => setEditingProduct(product)} onDelete={deleteProduct}/>
               ))}
             </div>
           )}
