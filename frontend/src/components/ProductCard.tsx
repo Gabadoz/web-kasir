@@ -9,7 +9,16 @@ interface ProductCardProps {
 export function ProductCard({ product, onAddToCart }: ProductCardProps) {
   return (
     <div className="flex flex-col rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-      <div className="mb-3 h-24 rounded-md bg-gray-100" />
+      {product.image ? (
+        <img
+        src={product.image}
+        alt={product.name}
+        title={product.name}
+        className='mb-3 h-24 w-full rounded-md object-cover'
+        />
+      ) : (
+        <div className='mb-3 h-24 rounded-md bg-gray-100' title={product.name}/>
+      )}
       <h3 className="font-semibold text-gray-900">{product.name}</h3>
       <p className="text-sm text-gray-600">{formatRupiah(product.price)}</p>
       <p className="text-xs text-gray-500">Stok: {product.stock}</p>
