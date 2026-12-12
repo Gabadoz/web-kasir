@@ -26,6 +26,3 @@ dist-ssr
 .env
 .env.*
 !.env.example
-
-# Screenshot debugging di root (jangan ikut repo)
-/[Ss]creenshot*.png
