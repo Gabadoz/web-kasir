@@ -1,0 +1,25 @@
+import type { Product } from '@/types/product'
+import { formatRupiah } from '@/utils/format'
+
+interface ProductCardProps {
+  product: Product
+  onAddToCart: (product: Product) => void
+}
+
+export function ProductCard({ product, onAddToCart }: ProductCardProps) {
+  return (
+    <div className="flex flex-col rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+      <div className="mb-3 h-24 rounded-md bg-gray-100" />
+      <h3 className="font-semibold text-gray-900">{product.name}</h3>
+      <p className="text-sm text-gray-600">{formatRupiah(product.price)}</p>
+      <p className="text-xs text-gray-500">Stok: {product.stock}</p>
+      <button
+        type="button"
+        onClick={() => onAddToCart(product)}
+        className="mt-3 w-full rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-blue-700"
+      >
+        + Keranjang
+      </button>
+    </div>
+  )
+}
