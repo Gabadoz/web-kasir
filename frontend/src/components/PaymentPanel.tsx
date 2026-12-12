@@ -3,12 +3,13 @@ import { formatRupiah } from "@/utils/format";
 
 interface PaymentPanelProps {
     total: number
-    onProcess: (paid: number, change: number ) => void
+    isProcessing: boolean
+    onProcess: (paid: number) => void | Promise<void>
 }
 
 const NOMINALS = [20000, 50000, 100000, 200000]
 
-export function PaymentPanel({ total, onProcess }: PaymentPanelProps) {
+export function PaymentPanel({ total, onProcess, isProcessing }: PaymentPanelProps) {
     const [digits, setDigits] = useState('')
 
     const paid = digits === '' ? 0 : Number(digits)
@@ -71,11 +72,11 @@ export function PaymentPanel({ total, onProcess }: PaymentPanelProps) {
 
       <button
         type="button"
-        onClick={() => onProcess(paid, change)}
-        disabled={!canPay}
+        onClick={() => onProcess(paid)}
+        disabled={!canPay || isProcessing}
         className="mt-3 w-full rounded-md bg-emerald-600 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500"
       >
-        Proses Pembayaran
+        {isProcessing ? 'Memproses...' : 'Proses Pembayaran'}
       </button>
     </div>
   )

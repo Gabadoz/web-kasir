@@ -1,20 +1,43 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ProductCard } from '@/components/ProductCard'
 import { CartItem } from '@/components/CartItem'
 import { PaymentPanel } from '@/components/PaymentPanel'
 import { ReceiptModal } from '@/components/ReceiptModal'
 import { useTransactions } from '@/hooks/useTransactions'
 import { TransactionHistory } from '@/components/TransactionHistory'
-import { products } from '@/data/products'
 import type { Product } from '@/types/product'
 import type { CartLine } from '@/types/cart'
-import type { Transaction } from '@/types/transaction'
+import type { StoredTransaction,Transaction } from '@/types/transaction'
 import { formatRupiah } from '@/utils/format'
 
 function App() {
   const [cart, setCart] = useState<CartLine[]>([])
-  const { transactions, addTransaction } = useTransactions()
+  const [products, setProducts] = useState<Product[]>([])
+  const [isLoadingProducts, setIsLoadingProducts] = useState(true)
+  const [productsError, setProductsError] = useState<string | null>(null)
+  const [isProcessingPayment, setIsProcessingPayment] = useState(false)
+  const [paymentError, setPaymentError] = useState<string | null>(null)
+  const { transactions, refreshTransactions } = useTransactions()
   const [lastTransaction, setLastTransaction] = useState<Transaction | null>(null)
+
+  const loadProducts = async () => {
+    setIsLoadingProducts(true)
+    setProductsError(null)
+    try {
+      const response = await fetch('/api/products')
+      if (!response.ok) throw new Error('Gagal mengambil produk')
+      const data = (await response.json()) as Product[]
+      setProducts(data)
+    } catch {
+      setProductsError('Gagal mengambil produk dari server')
+    } finally {
+      setIsLoadingProducts(false)
+    }
+  }
+
+  useEffect(() => {
+    loadProducts()
+  }, [])
 
   const addToCart = (product: Product) => {
     setCart((prev) => {
@@ -43,27 +66,44 @@ function App() {
   const tax = Math.round(subtotal * 0.1)
   const total = subtotal + tax
 
-  const processPayment = (paid: number, change: number) => {
-    const transaction: Transaction = {
-      id: `TRX-${String(transactions.length + 1).padStart(4, '0')}`,
-      createdAt: new Date(),
-      items: cart.map((item) => ({
-        productId: item.id,
-        name: item.name,
-        price: item.price,
-        quantity: item.quantity,
-        subtotal: item.price * item.quantity,
-      })),
-      subtotal,
-      tax,
-      total,
-      paid,
-      change,
-    }
+  const processPayment = async (paid: number) => {
+    if (isProcessingPayment) return
+    setIsProcessingPayment(true)
+    setPaymentError(null)
+    try {
+      const response = await fetch('/api/transactions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: cart.map((item) => ({
+            productId: item.id,
+            quantity: item.quantity,
+          })),
+          paid,
+        }),
+      })
 
-    addTransaction(transaction)
-    setLastTransaction(transaction)
-    setCart([])
+      if (!response.ok) {
+        const errorData = (await response.json()) as { message: string }
+        throw new Error(errorData.message)
+      }
+
+      const data = (await response.json()) as StoredTransaction
+      const transaction: Transaction = {
+        ...data,
+        createdAt: new Date(data.createdAt),
+      }
+      setLastTransaction(transaction)
+      setCart([])
+      await loadProducts()
+      await refreshTransactions()
+    } catch (error) {
+      setPaymentError(
+        error instanceof Error ? error.message : 'Gagal membuat transaksi',
+      )
+    } finally {
+      setIsProcessingPayment(false)
+    }
   }
 
   return (
@@ -77,12 +117,17 @@ function App() {
             </p>
           </header>
 
-          <h2 className="mb-4 text-lg font-semibold text-gray-800">Katalog Produk</h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} onAddToCart={addToCart} />
-            ))}
-          </div>
+          {isLoadingProducts ? (
+            <p className="text-sm text-gray-500">Memuat produk...</p>
+          ) : productsError ? (
+            <p className="text-sm text-red-600">{productsError}</p>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {products.map((product) => (
+                <ProductCard key={product.id} product={product} onAddToCart={addToCart} />
+              ))}
+            </div>
+          )}
         </section>
 
         <aside className="w-full lg:w-96">
@@ -123,7 +168,12 @@ function App() {
               </div>
             </div>
 
-            <PaymentPanel total={total} onProcess={processPayment} />
+            <PaymentPanel total={total} onProcess={processPayment}
+            isProcessing={isProcessingPayment}
+            />
+            {paymentError && (
+              <p className='mt-3 text-sm text-red-600'>{paymentError}</p>
+            )}
           </div>
         </aside>
       </div>
