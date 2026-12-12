@@ -105,6 +105,41 @@ app.put("/api/products/:id", async (req: Request, res: Response) => {
   }
 });
 
+app.delete("/api/products/:id", async (req: Request, res: Response) => {
+  const productId = Number(req.params.id);
+
+  if (!Number.isInteger(productId) || productId < 1) {
+    res.status(400).json({ message: "id produk tidak valid" });
+    return;
+  }
+
+  try {
+    const result = await pool.query(
+      "DELETE FROM products WHERE id = $1 RETURNING id",
+      [productId],
+    );
+
+    if (result.rows.length === 0) {
+      res.status(404).json({ message: "Produk tidak ditemukan" });
+      return;
+    }
+
+    res.json({ message: "Produk berhasil dihapus" });
+  } catch (error) {
+    const pgError = error as { code?: string };
+
+    if (pgError.code === "23503") {
+      res.status(409).json({
+        message: "Produk sudah digunakan dalam transaksi",
+      });
+      return;
+    }
+
+    console.error("Gagal menghapus product:", error);
+    res.status(500).json({ message: "Gagal menghapus product" });
+  }
+});
+
 app.get("/api/transactions", async (req: Request, res: Response) => {
   try {
     const transactionResult = await pool.query<{
