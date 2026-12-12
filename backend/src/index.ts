@@ -1,6 +1,6 @@
 import express, { type Express, type Request, type Response } from "express";
 import { pool, testConnection } from "./db/connection.js";
-import type { Product } from "./types/product.js";
+import type { CreateProductRequest, Product } from "./types/product.js";
 import type {
   CreateTransactionRequest,
   Transaction,
@@ -25,6 +25,38 @@ app.get("/api/products", async (req: Request, res: Response) => {
   } catch (error) {
     console.error("Gagal mengambil products:", error);
     res.status(500).json({ message: "Gagal mengambil products" });
+  }
+});
+
+app.post("/api/products", async (req: Request, res: Response) => {
+  const { name, price, stock, image } = req.body as CreateProductRequest;
+
+  if (
+    typeof name !== "string" ||
+    name.trim() === "" ||
+    !Number.isInteger(price) ||
+    price < 0 ||
+    !Number.isInteger(stock) ||
+    stock < 0 ||
+    (image !== undefined && image !== null && typeof image !== "string")
+  ) {
+    res.status(400).json({
+      message: "name, price, stock, dan image harus valid",
+    });
+    return;
+  }
+
+  try {
+    const result = await pool.query<Product>(
+      `INSERT INTO products (name, price, stock, image)
+      VALUES ($1, $2, $3, $4)
+      RETURNING id, name, price, stock, image`,
+      [name.trim(), price, stock, image ?? null],
+    );
+    res.status(201).json(result.rows[0]);
+  } catch (error) {
+    console.error("Gagal menambahkan product:", error);
+    res.status(500).json({ message: "Gagal menambahkan product" });
   }
 });
 
