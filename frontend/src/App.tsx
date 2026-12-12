@@ -5,6 +5,7 @@ import { PaymentPanel } from '@/components/PaymentPanel'
 import { ReceiptModal } from '@/components/ReceiptModal'
 import { useTransactions } from '@/hooks/useTransactions'
 import { TransactionHistory } from '@/components/TransactionHistory'
+import { AddProductForm } from './components/AddProductForm'
 import type { Product } from '@/types/product'
 import type { CartLine } from '@/types/cart'
 import type { StoredTransaction,Transaction } from '@/types/transaction'
@@ -139,6 +140,10 @@ function App() {
               Pilih produk untuk ditambahkan ke keranjang
             </p>
           </header>
+
+          <div className='mb-6'>
+            <AddProductForm onProductAdded={loadProducts} />
+          </div>
 
           {isLoadingProducts ? (
             <p className="text-sm text-gray-500">Memuat produk...</p>
