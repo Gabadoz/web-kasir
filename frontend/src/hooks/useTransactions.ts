@@ -1,27 +1,44 @@
 import { useEffect, useState } from "react";
 import type { StoredTransaction, Transaction } from "@/types/transaction";
 
+
+async function fetchTransactions(): Promise<Transaction[]> {
+  const response = await fetch("/api/transactions");
+  if (!response.ok) throw new Error("Gagal mengambil transaksi");
+  const data = (await response.json()) as StoredTransaction[];
+  return data.map((transaction) => ({
+    ...transaction,
+    createdAt: new Date(transaction.createdAt),
+  }));
+}
+
 export function useTransactions() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
 
   const loadTransactions = async () => {
     try {
-      const response = await fetch("/api/transactions");
-      if (!response.ok) throw new Error("Gagal mengambil transaksi");
-      const data = (await response.json()) as StoredTransaction[];
-      setTransactions(
-        data.map((transaction) => ({
-          ...transaction,
-          createdAt: new Date(transaction.createdAt),
-        })),
-      );
+      setTransactions(await fetchTransactions());
     } catch (error) {
       console.error("Gagal mengambil transaksi:", error);
     }
   };
 
   useEffect(() => {
-    loadTransactions();
+    let ignore = false;
+    fetchTransactions()
+      .then((data) => {
+        if (!ignore) {
+          setTransactions(data);
+        }
+      })
+      .catch((error) => {
+        if (!ignore) {
+          console.error("Gagal mengambil transaksi:", error);
+        }
+      });
+    return () => {
+      ignore = true;
+    };
   }, []);
 
   return { transactions, refreshTransactions: loadTransactions };

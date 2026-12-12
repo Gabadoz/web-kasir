@@ -10,6 +10,12 @@ import type { CartLine } from '@/types/cart'
 import type { StoredTransaction,Transaction } from '@/types/transaction'
 import { formatRupiah } from '@/utils/format'
 
+async function fetchProducts(): Promise<Product[]> {
+  const response = await fetch('/api/products')
+  if (!response.ok) throw new Error('Gagal mengambil produk')
+  return (await response.json()) as Product[]
+}
+
 function App() {
   const [cart, setCart] = useState<CartLine[]>([])
   const [products, setProducts] = useState<Product[]>([])
@@ -24,10 +30,7 @@ function App() {
     setIsLoadingProducts(true)
     setProductsError(null)
     try {
-      const response = await fetch('/api/products')
-      if (!response.ok) throw new Error('Gagal mengambil produk')
-      const data = (await response.json()) as Product[]
-      setProducts(data)
+      setProducts(await fetchProducts())
     } catch {
       setProductsError('Gagal mengambil produk dari server')
     } finally {
@@ -36,7 +39,27 @@ function App() {
   }
 
   useEffect(() => {
-    loadProducts()
+    let ignore = false
+    fetchProducts()
+      .then((data) => {
+        if (!ignore) {
+          setProducts(data)
+          setProductsError(null)
+        }
+      })
+      .catch(() => {
+        if (!ignore) {
+          setProductsError('Gagal mengambil produk dari server')
+        }
+      })
+      .finally(() => {
+        if (!ignore) {
+          setIsLoadingProducts(false)
+        }
+      })
+    return () => {
+      ignore = true
+    }
   }, [])
 
   const addToCart = (product: Product) => {
