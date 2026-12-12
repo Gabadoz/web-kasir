@@ -60,6 +60,51 @@ app.post("/api/products", async (req: Request, res: Response) => {
   }
 });
 
+app.put("/api/products/:id", async (req: Request, res: Response) => {
+  const productId = Number(req.params.id);
+  const { name, price, stock, image } = req.body as CreateProductRequest;
+
+  if (!Number.isInteger(productId) || productId < 1) {
+    res.status(400).json({ message: "id produk tidak valid" });
+    return;
+  }
+
+  if (
+    typeof name !== "string" ||
+    name.trim() === "" ||
+    !Number.isInteger(price) ||
+    price < 0 ||
+    !Number.isInteger(stock) ||
+    stock < 0 ||
+    (image !== undefined && image !== null && typeof image !== "string")
+  ) {
+    res.status(400).json({
+      message: "name, price, stock, dan image harus valid",
+    });
+    return;
+  }
+
+  try {
+    const result = await pool.query<Product>(
+      `UPDATE products
+         SET name = $1, price = $2, stock = $3, image = $4
+         WHERE id = $5
+         RETURNING id, name, price, stock, image`,
+      [name.trim(), price, stock, image ?? null, productId],
+    );
+
+    if (result.rows.length === 0) {
+      res.status(404).json({ message: "Produk tidak ditemukan" });
+      return;
+    }
+
+    res.json(result.rows[0]);
+  } catch (error) {
+    console.error("Gagal mengupdate product:", error);
+    res.status(500).json({ message: "Gagal mengupdate product" });
+  }
+});
+
 app.get("/api/transactions", async (req: Request, res: Response) => {
   try {
     const transactionResult = await pool.query<{
