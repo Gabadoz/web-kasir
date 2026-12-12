@@ -26,6 +26,7 @@ function App() {
   const [paymentError, setPaymentError] = useState<string | null>(null)
   const { transactions, refreshTransactions } = useTransactions()
   const [lastTransaction, setLastTransaction] = useState<Transaction | null>(null)
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null)
 
   const loadProducts = async () => {
     setIsLoadingProducts(true)
@@ -141,8 +142,20 @@ function App() {
             </p>
           </header>
 
-          <div className='mb-6'>
-            <AddProductForm onProductAdded={loadProducts} />
+          <div className="mb-6">
+            {editingProduct ? (
+              <AddProductForm
+                key={editingProduct.id}
+                initialProduct={editingProduct}
+                onProductAdded={async () => {
+                  setEditingProduct(null)
+                  await loadProducts()
+                }}
+                onCancel={() => setEditingProduct(null)}
+              />
+            ) : (
+              <AddProductForm onProductAdded={loadProducts} />
+            )}
           </div>
 
           {isLoadingProducts ? (
@@ -152,7 +165,7 @@ function App() {
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {products.map((product) => (
-                <ProductCard key={product.id} product={product} onAddToCart={addToCart} />
+                <ProductCard key={product.id} product={product} onAddToCart={addToCart} onEdit={(product) => setEditingProduct(product)} />
               ))}
             </div>
           )}

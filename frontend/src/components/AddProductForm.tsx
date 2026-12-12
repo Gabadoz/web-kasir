@@ -1,14 +1,17 @@
 import { useState, type FormEvent } from 'react'
+import type { Product } from '@/types/product'
 
 interface AddProductFormProps {
     onProductAdded: () => void | Promise<void>
+    initialProduct?: Product | null
+    onCancel?: () => void
 }
 
-export function AddProductForm({ onProductAdded }: AddProductFormProps) {
-    const [name, setName] = useState('')
-    const [price, setPrice] = useState('')
-    const [stock, setStock] = useState('')
-    const [image, setImage] = useState('')
+export function AddProductForm({ onProductAdded, initialProduct, onCancel }: AddProductFormProps) {
+    const [name, setName] = useState(initialProduct?.name ?? '')
+    const [price, setPrice] = useState(initialProduct ? String(initialProduct.price) : '')
+    const [stock, setStock] = useState(initialProduct ? String(initialProduct.stock) : '')
+    const [image, setImage] = useState(initialProduct?.image ?? '')
     const [error, setError] = useState<string | null>(null)
     const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -19,8 +22,10 @@ export function AddProductForm({ onProductAdded }: AddProductFormProps) {
     setIsSubmitting(true)
     setError(null)
     try {
-        const response = await fetch('/api/products', {
-        method: 'POST',
+        const response = await fetch(
+        initialProduct ? `/api/products/${initialProduct.id}` : '/api/products',
+        {
+        method: initialProduct ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
             name: name.trim(),
@@ -42,7 +47,7 @@ export function AddProductForm({ onProductAdded }: AddProductFormProps) {
         await onProductAdded()
     } catch (err) {
         setError(
-        err instanceof Error ? err.message : 'Gagal menambahkan produk',
+        err instanceof Error ? err.message : 'Gagal menyimpan produk',
         )
     } finally {
         setIsSubmitting(false)
@@ -57,7 +62,7 @@ export function AddProductForm({ onProductAdded }: AddProductFormProps) {
         className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm"
     >
         <h2 className="mb-4 text-lg font-semibold text-gray-800">
-        Tambah Produk
+        {initialProduct ? 'Edit Produk' : 'Tambah Produk' }
         </h2>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -129,13 +134,20 @@ text-gray-700">
         <button
         type="submit"
         disabled={isSubmitting}
-        className="mt-4 w-full rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold
-text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-200
-disabled:text-gray-500"
+        className="mt-4 w-full rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500"
         >
-        {isSubmitting ? 'Menyimpan...' : 'Tambah Produk'}
+        {isSubmitting ? 'Menyimpan...' : initialProduct ? 'Simpan Perubahan' : 'Tambah Produk'}
         </button>
-
+        {initialProduct && onCancel && (
+            <button
+                type='button'
+                onClick={onCancel}
+                disabled={isSubmitting}
+                className='mt-2 w-full rounded-md border border-gray-300 px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500'
+            >
+                Batal
+            </button>
+        )}
         {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
     </form>
     )
