@@ -38,6 +38,12 @@ export function TransactionHistory({ transactions, isLoading, error, onViewRecei
 
   const omzet = visible.reduce((sum, t) => sum + t.total, 0)
 
+  const emptyMessage = query.trim()
+    ? `Tidak ada transaksi untuk “${query.trim()}”`
+    : filter === 'today'
+      ? 'Belum ada transaksi hari ini'
+      : 'Belum ada transaksi'
+
   return (
     <section className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -57,7 +63,7 @@ export function TransactionHistory({ transactions, isLoading, error, onViewRecei
                 filter === 'today'
                   ? 'bg-gray-900 text-white'
                   : 'text-gray-600 hover:bg-gray-50'
-              }`}
+              } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500`}
             >
               Hari ini
             </button>
@@ -68,7 +74,7 @@ export function TransactionHistory({ transactions, isLoading, error, onViewRecei
                 filter === 'all'
                   ? 'bg-gray-900 text-white'
                   : 'text-gray-600 hover:bg-gray-50'
-              }`}
+              } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500`}
             >
               Semua
             </button>
@@ -78,7 +84,7 @@ export function TransactionHistory({ transactions, isLoading, error, onViewRecei
             type="button"
             onClick={() => exportTransactionsCsv(visible)}
             disabled={visible.length === 0}
-            className="rounded-md border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-400"
+            className="rounded-md border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           >
             Export CSV
           </button>
@@ -88,6 +94,7 @@ export function TransactionHistory({ transactions, isLoading, error, onViewRecei
       <div className="flex items-center gap-2 mt-4">
         <input
           type="text"
+          aria-label="Cari transaksi"
           placeholder="Cari transaksi..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -96,11 +103,11 @@ export function TransactionHistory({ transactions, isLoading, error, onViewRecei
       </div>
 
       {isLoading ? (
-        <p className="py-8 text-center text-sm text-gray-500">Memuat riwayat...</p>
+        <p className="py-8 text-center text-sm text-gray-500">Memuat riwayat…</p>
       ) : error ? (
         <p className="py-8 text-center text-sm text-red-600">{error}</p>
       ) : visible.length === 0 ? (
-        <p className="py-8 text-center text-sm text-gray-400">Belum ada transaksi</p>
+        <p className="py-8 text-center text-sm text-gray-400">{emptyMessage}</p>
       ) : (
         <ul className="mt-4 divide-y divide-gray-100">
           {visible.map((t) => (
@@ -120,7 +127,7 @@ export function TransactionHistory({ transactions, isLoading, error, onViewRecei
                 <button
                   type="button"
                   onClick={() => onViewReceipt(t)}
-                  className="rounded border border-gray-200 px-2.5 py-1 text-xs font-medium text-gray-600 hover:bg-gray-50"
+                  className="rounded border border-gray-200 px-2.5 py-1 text-xs font-medium text-gray-600 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                 >
                   Struk
                 </button>
