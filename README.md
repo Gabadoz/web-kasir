@@ -29,6 +29,8 @@ cd ../backend
 pnpm install
 ```
 
+Setelah clone baru, jalankan `pnpm -r build` dari root `web-kasir/` satu kali sebelum `pnpm dev`, supaya output build `packages/shared/dist` terbentuk. Folder itu hasil build dan sengaja tidak di-commit — frontend dan backend mengimpor shared types dari sana.
+
 ### 2. Siapkan database dan storage Supabase
 
 1. Buat project Supabase baru.
