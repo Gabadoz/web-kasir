@@ -95,7 +95,7 @@ function App() {
         </section>
 
         <aside className="w-full lg:w-96">
-          <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm lg:sticky lg:top-6">
+          <div id='keranjang' className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm lg:sticky lg:top-6 scroll-mt-6">
             <h2 className="mb-4 text-lg font-semibold text-gray-800">
               Keranjang ({cart.length})
             </h2>
@@ -142,7 +142,7 @@ function App() {
         </aside>
       </div>
 
-      <div className="mx-auto max-w-6xl px-6 pb-6">
+      <div className={`mx-auto max-w-6xl px-6 lg:pb-6 ${cart.length > 0 ? "pb-28" : "pb-6"}`}>
         <TransactionHistory
           transactions={transactions}
           isLoading={isLoadingTransactions}
@@ -150,6 +150,20 @@ function App() {
           onViewReceipt={setLastTransaction}
         />
       </div>
+
+      {cart.length > 0 && (
+        <div className='fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white px-4 py-3 shadow-lg lg:hidden'>
+          <div className='mx-auto flex max-w-6xl items-center justify-between gap-3'>
+            <div>
+              <p className='text-xs text-gray-500'>Keranjang  ({cart.length})</p>
+              <p className='font-mono text-base font-bold tabular-nums text-gray-900'>{formatRupiah(total)} </p>
+            </div>
+            <a href="#keranjang" className='rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500'>
+              Lihat Keranjang
+            </a>
+          </div>
+        </div>
+      )}
 
       {lastTransaction && (
         <ReceiptModal
