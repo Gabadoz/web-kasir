@@ -9,6 +9,8 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product, onAddToCart, onEdit, onDelete }: ProductCardProps) {
+  const isOutOfStock = product.stock === 0
+
   return (
     <div className="flex flex-col rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
       {product.image ? (
@@ -27,9 +29,10 @@ export function ProductCard({ product, onAddToCart, onEdit, onDelete }: ProductC
       <button
         type="button"
         onClick={() => onAddToCart(product)}
-        className="mt-3 w-full rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-blue-700"
+        disabled={isOutOfStock}
+        className={`mt-3 w-full rounded-md px-3 py-2 text-sm font-medium transition ${isOutOfStock ? 'cursor-not-allowed bg-gray-300 text-gray-500' : 'bg-blue-600 text-white hover:bg-blue-700'}`}
       >
-        + Keranjang
+        {isOutOfStock ? 'Stok Habis' : '+ Keranjang'}
       </button>
       {onEdit && (
         <button

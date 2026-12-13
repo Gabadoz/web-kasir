@@ -4,17 +4,17 @@ import { CartItem } from '@/components/CartItem'
 import { PaymentPanel } from '@/components/PaymentPanel'
 import { ReceiptModal } from '@/components/ReceiptModal'
 import { useTransactions } from '@/hooks/useTransactions'
+import { useCart } from '@/hooks/useCart'
 import { TransactionHistory } from '@/components/TransactionHistory'
 import { AddProductForm } from './components/AddProductForm'
 import type { Product } from '@/types/product'
-import type { CartLine } from '@/types/cart'
 import type { Transaction } from '@/types/transaction'
 import { formatRupiah } from '@/utils/format'
 import { getProducts, deleteProduct as deleteProductRequest } from '@/services/productService'
 import { createTransaction } from '@/services/transactionService'
 
 function App() {
-  const [cart, setCart] = useState<CartLine[]>([])
+  const { cart, addToCart, removeFromCart, updateQuantity, clearCart, subtotal, tax, total } = useCart()
   const [products, setProducts] = useState<Product[]>([])
   const [isLoadingProducts, setIsLoadingProducts] = useState(true)
   const [productsError, setProductsError] = useState<string | null>(null)
@@ -60,22 +60,6 @@ function App() {
     }
   }, [])
 
-  const addToCart = (product: Product) => {
-    setCart((prev) => {
-      const existing = prev.find((item) => item.id === product.id)
-      if (existing) {
-        return prev.map((item) =>
-          item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
-        )
-      }
-      return [...prev, { ...product, quantity: 1 }]
-    })
-  }
-
-  const removeFromCart = (id: number) => {
-    setCart((prev) => prev.filter((item) => item.id !== id))
-  }
-
   const deleteProduct = async (product: Product) => {
     const confirmed = window.confirm(`Hapus produk "${product.name}"?`)
     if (!confirmed) return
@@ -96,17 +80,6 @@ function App() {
     }
   }
 
-  const updateQuantity = (id: number, quantity: number) => {
-    if (quantity < 1) return
-    setCart((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, quantity } : item))
-    )
-  }
-
-  const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
-  const tax = Math.round(subtotal * 0.1)
-  const total = subtotal + tax
-
   const processPayment = async (paid: number) => {
     if (isProcessingPayment) return
     setIsProcessingPayment(true)
@@ -120,7 +93,7 @@ function App() {
         paid,
       )
       setLastTransaction(transaction)
-      setCart([])
+      clearCart()
       await loadProducts()
       await refreshTransactions()
     } catch (error) {
