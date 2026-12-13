@@ -14,6 +14,13 @@ export function PaymentPanel({ total, onProcess, isProcessing }: PaymentPanelPro
     const [digits, setDigits] = useState('')
 
     const paid = digits === '' ? 0 : Number(digits)
+
+    const [prevTotal, setPrevTotal] = useState(total)
+    if (total !== prevTotal) {
+        setPrevTotal(total)
+        if (total === 0) setDigits('')
+    }
+
     const change = calculateChange(paid, total)
     const canPay = canCompletePayment(paid, total)
     const handleInput = (value: string) => {
@@ -44,7 +51,7 @@ export function PaymentPanel({ total, onProcess, isProcessing }: PaymentPanelPro
         <button
           type="button"
           onClick={() => setDigits(String(total))}
-          className="rounded border border-gray-200 py-1 text-xs font-medium text-gray-600 hover:bg-gray-50"
+          className="rounded border border-gray-200 py-1 text-xs font-medium text-gray-600 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
         >
           Uang pas
         </button>
@@ -53,7 +60,7 @@ export function PaymentPanel({ total, onProcess, isProcessing }: PaymentPanelPro
             key={amount}
             type="button"
             onClick={() => setDigits(String(amount))}
-            className="rounded border border-gray-200 py-1 text-xs font-medium text-gray-600 hover:bg-gray-50"
+            className="rounded border border-gray-200 py-1 text-xs font-medium text-gray-600 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           >
             {amount / 1000}rb
           </button>
@@ -75,9 +82,9 @@ export function PaymentPanel({ total, onProcess, isProcessing }: PaymentPanelPro
         type="button"
         onClick={() => onProcess(paid)}
         disabled={!canPay || isProcessing}
-        className="mt-3 w-full rounded-md bg-emerald-600 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500"
+        className="mt-3 w-full rounded-md bg-emerald-600 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
       >
-        {isProcessing ? 'Memproses...' : 'Proses Pembayaran'}
+        {isProcessing ? 'Memproses…' : 'Proses Pembayaran'}
       </button>
     </div>
   )
