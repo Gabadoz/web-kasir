@@ -23,7 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 .playwright-mcp/
-packages/
 .env
 .env.*
 !.env.example
