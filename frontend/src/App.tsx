@@ -10,9 +10,10 @@ import type { Product } from '@/types/product'
 import type { CartLine } from '@/types/cart'
 import type { StoredTransaction,Transaction } from '@/types/transaction'
 import { formatRupiah } from '@/utils/format'
+import { apiUrl } from '@/config/api'
 
 async function fetchProducts(): Promise<Product[]> {
-  const response = await fetch('/api/products')
+  const response = await fetch(apiUrl('/products'))
   if (!response.ok) throw new Error('Gagal mengambil produk')
   return (await response.json()) as Product[]
 }
@@ -85,7 +86,7 @@ function App() {
     if (!confirmed) return
 
     try {
-      const response = await fetch(`/api/products/${product.id}`, {
+      const response = await fetch(apiUrl(`/products/${product.id}`), {
         method: 'DELETE',
       })
 
@@ -123,7 +124,7 @@ function App() {
     setIsProcessingPayment(true)
     setPaymentError(null)
     try {
-      const response = await fetch('/api/transactions', {
+      const response = await fetch(apiUrl('/transactions'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import type { StoredTransaction, Transaction } from "@/types/transaction";
+import { apiUrl } from "@/config/api";
 
 
 async function fetchTransactions(): Promise<Transaction[]> {
-  const response = await fetch("/api/transactions");
+  const response = await fetch(apiUrl('/transactions'));
   if (!response.ok) throw new Error("Gagal mengambil transaksi");
   const data = (await response.json()) as StoredTransaction[];
   return data.map((transaction) => ({

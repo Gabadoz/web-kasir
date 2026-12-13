@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import type { Product } from '@/types/product'
+import { apiUrl } from '@/config/api'
 
 interface AddProductFormProps {
     onProductAdded: () => void | Promise<void>
@@ -23,7 +24,7 @@ export function AddProductForm({ onProductAdded, initialProduct, onCancel }: Add
     setError(null)
     try {
         const response = await fetch(
-        initialProduct ? `/api/products/${initialProduct.id}` : '/api/products',
+        initialProduct ? apiUrl(`/products/${initialProduct.id}`) : apiUrl('/products'),
         {
         method: initialProduct ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
