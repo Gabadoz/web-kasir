@@ -4,10 +4,9 @@ import express, {
   type Response
 } from "express";
 import { pool, testConnection } from "./db/connection.js";
-import { supabase } from "./config/supabase.js";
-import { upload } from "./middlewares/upload.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
 import { productRoutes } from "./routes/productRoutes.js";
+import { uploadRoutes } from "./routes/uploadRoutes.js";
 import type { Product } from "./types/product.js";
 import type {
   CreateTransactionRequest,
@@ -27,50 +26,7 @@ app.get("/", (req: Request, res: Response) => {
 
 app.use("/api/products", productRoutes);
 
-app.post(
-  "/api/uploads",
-  upload.single("image"),
-  async (req: Request, res: Response) => {
-    try {
-      if (!req.file) {
-        res
-          .status(400)
-          .json({ message: "File gambar wajib dikirim dengan field image" });
-        return;
-      }
-
-      const extension =
-        req.file.mimetype === "image/jpeg"
-          ? "jpg"
-          : req.file.mimetype === "image/png"
-            ? "png"
-            : "webp";
-      const fileName = `${Date.now()}-${Math.floor(Math.random() * 1_000_000_000)}.${extension}`;
-      const filePath = `products/${fileName}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from("product-images")
-        .upload(filePath, req.file.buffer, {
-          contentType: req.file.mimetype,
-        });
-
-      if (uploadError) {
-        console.error("Gagal upload gambar:", uploadError);
-        res.status(500).json({ message: "Gagal upload gambar" });
-        return;
-      }
-
-      const { data } = supabase.storage
-        .from("product-images")
-        .getPublicUrl(filePath);
-
-      res.status(201).json({ url: data.publicUrl });
-    } catch (error) {
-      console.error("Gagal upload gambar:", error);
-      res.status(500).json({ message: "Gagal upload gambar" });
-    }
-  },
-);
+app.use("/api/uploads", uploadRoutes);
 
 app.use(errorHandler);
 
