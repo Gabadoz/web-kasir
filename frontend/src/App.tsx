@@ -1,84 +1,33 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { ProductCard } from '@/components/ProductCard'
 import { CartItem } from '@/components/CartItem'
 import { PaymentPanel } from '@/components/PaymentPanel'
 import { ReceiptModal } from '@/components/ReceiptModal'
 import { useTransactions } from '@/hooks/useTransactions'
 import { useCart } from '@/hooks/useCart'
+import { useProducts } from '@/hooks/useProducts'
 import { TransactionHistory } from '@/components/TransactionHistory'
 import { AddProductForm } from './components/AddProductForm'
 import type { Product } from '@/types/product'
 import type { Transaction } from '@/types/transaction'
 import { formatRupiah } from '@/utils/format'
-import { getProducts, deleteProduct as deleteProductRequest } from '@/services/productService'
 import { createTransaction } from '@/services/transactionService'
 
 function App() {
   const { cart, addToCart, removeFromCart, updateQuantity, clearCart, subtotal, tax, total } = useCart()
-  const [products, setProducts] = useState<Product[]>([])
-  const [isLoadingProducts, setIsLoadingProducts] = useState(true)
-  const [productsError, setProductsError] = useState<string | null>(null)
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null)
+  const { products, isLoadingProducts, productsError, loadProducts, deleteProduct } = useProducts({
+    onProductDeleted: (id) => {
+      if (editingProduct?.id === id) {
+        setEditingProduct(null)
+      }
+      removeFromCart(id)
+    },
+  })
   const [isProcessingPayment, setIsProcessingPayment] = useState(false)
   const [paymentError, setPaymentError] = useState<string | null>(null)
   const { transactions, refreshTransactions } = useTransactions()
   const [lastTransaction, setLastTransaction] = useState<Transaction | null>(null)
-  const [editingProduct, setEditingProduct] = useState<Product | null>(null)
-
-  const loadProducts = async () => {
-    setIsLoadingProducts(true)
-    setProductsError(null)
-    try {
-      setProducts(await getProducts())
-    } catch {
-      setProductsError('Gagal mengambil produk dari server')
-    } finally {
-      setIsLoadingProducts(false)
-    }
-  }
-
-  useEffect(() => {
-    let ignore = false
-    getProducts()
-      .then((data) => {
-        if (!ignore) {
-          setProducts(data)
-          setProductsError(null)
-        }
-      })
-      .catch(() => {
-        if (!ignore) {
-          setProductsError('Gagal mengambil produk dari server')
-        }
-      })
-      .finally(() => {
-        if (!ignore) {
-          setIsLoadingProducts(false)
-        }
-      })
-    return () => {
-      ignore = true
-    }
-  }, [])
-
-  const deleteProduct = async (product: Product) => {
-    const confirmed = window.confirm(`Hapus produk "${product.name}"?`)
-    if (!confirmed) return
-
-    try {
-      await deleteProductRequest(product.id)
-
-      if (editingProduct?.id === product.id) {
-        setEditingProduct(null)
-      }
-      removeFromCart(product.id)
-      await loadProducts()
-    }
-    catch (error) {
-      window.alert(
-        error instanceof Error ? error.message : 'Gagal menghapus produk'
-      )
-    }
-  }
 
   const processPayment = async (paid: number) => {
     if (isProcessingPayment) return

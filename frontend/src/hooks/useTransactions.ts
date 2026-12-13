@@ -4,12 +4,22 @@ import { getTransactions } from "@/services/transactionService";
 
 export function useTransactions() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const loadTransactions = async () => {
+    setIsLoading(true);
+    setError(null);
     try {
       setTransactions(await getTransactions());
-    } catch (error) {
-      console.error("Gagal mengambil transaksi:", error);
+      setError(null);
+    } catch (err) {
+      console.error("Gagal mengambil transaksi:", err);
+      setError(
+        err instanceof Error ? err.message : "Gagal mengambil transaksi",
+      );
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -19,11 +29,20 @@ export function useTransactions() {
       .then((data) => {
         if (!ignore) {
           setTransactions(data);
+          setError(null);
         }
       })
-      .catch((error) => {
+      .catch((err) => {
         if (!ignore) {
-          console.error("Gagal mengambil transaksi:", error);
+          console.error("Gagal mengambil transaksi:", err);
+          setError(
+            err instanceof Error ? err.message : "Gagal mengambil transaksi",
+          );
+        }
+      })
+      .finally(() => {
+        if (!ignore) {
+          setIsLoading(false);
         }
       });
     return () => {
@@ -31,5 +50,5 @@ export function useTransactions() {
     };
   }, []);
 
-  return { transactions, refreshTransactions: loadTransactions };
+  return { transactions, isLoading, error, refreshTransactions: loadTransactions };
 }
