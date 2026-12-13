@@ -1,6 +1,6 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import type { Product } from '@/types/product'
-import { apiUrl } from '@/config/api'
+import { createProduct, updateProduct, uploadProductImage } from '@/services/productService'
 
 interface AddProductFormProps {
     onProductAdded: () => void | Promise<void>
@@ -41,39 +41,20 @@ export function AddProductForm({ onProductAdded, initialProduct, onCancel }: Add
         let uploadedImageUrl: string | null = null
 
         if (selectedFile) {
-            const formData = new FormData()
-            formData.append('image', selectedFile)
-
-            const uploadResponse = await fetch(apiUrl('/uploads'), {
-                method: 'POST',
-                body: formData,
-            })
-
-            if (!uploadResponse.ok) {
-                const uploadErrorData = (await uploadResponse.json()) as { message: string }
-                throw new Error(uploadErrorData.message)
-            }
-
-            const uploadData = (await uploadResponse.json()) as { url: string }
-            uploadedImageUrl = uploadData.url
+            uploadedImageUrl = await uploadProductImage(selectedFile)
         }
 
-        const response = await fetch(
-            initialProduct ? apiUrl(`/products/${initialProduct.id}`) : apiUrl('/products'),
-            {
-                method: initialProduct ? 'PUT' : 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    name: name.trim(),
-                    price: Number(price),
-                    stock: Number(stock),
-                    image: uploadedImageUrl ?? (image.trim() === '' ? null : image.trim()),
-                }),
-            })
+        const productData = {
+            name: name.trim(),
+            price: Number(price),
+            stock: Number(stock),
+            image: uploadedImageUrl ?? (image.trim() === '' ? null : image.trim()),
+        }
 
-        if (!response.ok) {
-        const errorData = (await response.json()) as { message: string }
-        throw new Error(errorData.message)
+        if (initialProduct) {
+            await updateProduct(initialProduct.id, productData)
+        } else {
+            await createProduct(productData)
         }
 
         setName('')

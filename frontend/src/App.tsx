@@ -8,15 +8,10 @@ import { TransactionHistory } from '@/components/TransactionHistory'
 import { AddProductForm } from './components/AddProductForm'
 import type { Product } from '@/types/product'
 import type { CartLine } from '@/types/cart'
-import type { StoredTransaction,Transaction } from '@/types/transaction'
+import type { Transaction } from '@/types/transaction'
 import { formatRupiah } from '@/utils/format'
-import { apiUrl } from '@/config/api'
-
-async function fetchProducts(): Promise<Product[]> {
-  const response = await fetch(apiUrl('/products'))
-  if (!response.ok) throw new Error('Gagal mengambil produk')
-  return (await response.json()) as Product[]
-}
+import { getProducts, deleteProduct as deleteProductRequest } from '@/services/productService'
+import { createTransaction } from '@/services/transactionService'
 
 function App() {
   const [cart, setCart] = useState<CartLine[]>([])
@@ -33,7 +28,7 @@ function App() {
     setIsLoadingProducts(true)
     setProductsError(null)
     try {
-      setProducts(await fetchProducts())
+      setProducts(await getProducts())
     } catch {
       setProductsError('Gagal mengambil produk dari server')
     } finally {
@@ -43,7 +38,7 @@ function App() {
 
   useEffect(() => {
     let ignore = false
-    fetchProducts()
+    getProducts()
       .then((data) => {
         if (!ignore) {
           setProducts(data)
@@ -86,14 +81,7 @@ function App() {
     if (!confirmed) return
 
     try {
-      const response = await fetch(apiUrl(`/products/${product.id}`), {
-        method: 'DELETE',
-      })
-
-      if (!response.ok) {
-        const errorData = (await response.json()) as { message: string }
-        throw new Error(errorData.message)
-      }
+      await deleteProductRequest(product.id)
 
       if (editingProduct?.id === product.id) {
         setEditingProduct(null)
@@ -124,28 +112,13 @@ function App() {
     setIsProcessingPayment(true)
     setPaymentError(null)
     try {
-      const response = await fetch(apiUrl('/transactions'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          items: cart.map((item) => ({
-            productId: item.id,
-            quantity: item.quantity,
-          })),
-          paid,
-        }),
-      })
-
-      if (!response.ok) {
-        const errorData = (await response.json()) as { message: string }
-        throw new Error(errorData.message)
-      }
-
-      const data = (await response.json()) as StoredTransaction
-      const transaction: Transaction = {
-        ...data,
-        createdAt: new Date(data.createdAt),
-      }
+      const transaction = await createTransaction(
+        cart.map((item) => ({
+          productId: item.id,
+          quantity: item.quantity,
+        })),
+        paid,
+      )
       setLastTransaction(transaction)
       setCart([])
       await loadProducts()
