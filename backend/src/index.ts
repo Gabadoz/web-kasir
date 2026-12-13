@@ -3,6 +3,7 @@ import express, {
   type Request,
   type Response
 } from "express";
+import cors from "cors";
 import { testConnection } from "./db/connection.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
 import { productRoutes } from "./routes/productRoutes.js";
@@ -11,8 +12,14 @@ import { transactionRoutes } from "./routes/transactionRoutes.js";
 
 
 const app: Express = express();
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
+const allowedOrigins = [
+  "http://localhost:5173",
+  process.env.FRONTEND_URL?.replace(/\/$/, ""),
+].filter((origin): origin is string => Boolean(origin));
+
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
 app.get("/", (req: Request, res: Response) => {
