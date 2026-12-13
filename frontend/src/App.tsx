@@ -16,6 +16,7 @@ import { createTransaction } from '@/services/transactionService'
 function App() {
   const { cart, addToCart, removeFromCart, updateQuantity, clearCart, subtotal, tax, total } = useCart()
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
+  const [isProductFormOpen, setIsProductFormOpen] = useState(() => window.innerWidth >= 1024)
   const { products, isLoadingProducts, productsError, loadProducts, deleteProduct } = useProducts({
     onProductDeleted: (id) => {
       if (editingProduct?.id === id) {
@@ -65,30 +66,56 @@ function App() {
             </p>
           </header>
 
-          <div className="mb-6">
-            {editingProduct ? (
-              <AddProductForm
-                key={editingProduct.id}
-                initialProduct={editingProduct}
-                onProductAdded={async () => {
-                  setEditingProduct(null)
-                  await loadProducts()
-                }}
-                onCancel={() => setEditingProduct(null)}
-              />
-            ) : (
-              <AddProductForm onProductAdded={loadProducts} />
+          <div id="product-form" className="mb-6 scroll-mt-6">
+            <button
+              type="button"
+              aria-expanded={isProductFormOpen || editingProduct !== null}
+              onClick={() =>
+                editingProduct
+                  ? setEditingProduct(null)
+                  : setIsProductFormOpen((open) => !open)
+              }
+              className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-left text-sm font-semibold text-gray-800 shadow-sm hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            >
+              {editingProduct
+                ? 'Edit Produk (ketuk untuk batal)'
+                : isProductFormOpen
+                  ? 'Tambah Produk Baru (ketuk untuk menyembunyikan form)'
+                  : '+ Tambah Produk Baru'}
+            </button>
+
+            {(editingProduct || isProductFormOpen) && (
+              <div className="mt-3">
+                {editingProduct ? (
+                  <AddProductForm
+                    key={editingProduct.id}
+                    initialProduct={editingProduct}
+                    onProductAdded={async () => {
+                      setEditingProduct(null)
+                      await loadProducts()
+                    }}
+                    onCancel={() => setEditingProduct(null)}
+                  />
+                ) : (
+                  <AddProductForm
+                    onProductAdded={async () => {
+                      await loadProducts()
+                      if (window.innerWidth < 1024) setIsProductFormOpen(false)
+                    }}
+                  />
+                )}
+              </div>
             )}
           </div>
 
           {isLoadingProducts ? (
-            <p className="text-sm text-gray-500">Memuat produk...</p>
+            <p className="text-sm text-gray-500">Memuat produk…</p>
           ) : productsError ? (
             <p className="text-sm text-red-600">{productsError}</p>
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {products.map((product) => (
-                <ProductCard key={product.id} product={product} onAddToCart={addToCart} onEdit={(product) => setEditingProduct(product)} onDelete={deleteProduct}/>
+                <ProductCard key={product.id} product={product} onAddToCart={addToCart} onEdit={(product) => { setEditingProduct(product); document.getElementById('product-form')?.scrollIntoView() }} onDelete={deleteProduct}/>
               ))}
             </div>
           )}
