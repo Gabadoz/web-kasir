@@ -26,7 +26,7 @@ function App() {
   })
   const [isProcessingPayment, setIsProcessingPayment] = useState(false)
   const [paymentError, setPaymentError] = useState<string | null>(null)
-  const { transactions, refreshTransactions } = useTransactions()
+  const { transactions, isLoading: isLoadingTransactions, error: transactionsError, refreshTransactions } = useTransactions()
   const [lastTransaction, setLastTransaction] = useState<Transaction | null>(null)
 
   const processPayment = async (paid: number) => {
@@ -145,6 +145,8 @@ function App() {
       <div className="mx-auto max-w-6xl px-6 pb-6">
         <TransactionHistory
           transactions={transactions}
+          isLoading={isLoadingTransactions}
+          error={transactionsError}
           onViewReceipt={setLastTransaction}
         />
       </div>

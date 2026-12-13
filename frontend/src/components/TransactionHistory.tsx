@@ -8,6 +8,8 @@ type HistoryFilter = 'today' | 'all'
 
 interface TransactionHistoryProps {
   transactions: Transaction[]
+  isLoading: boolean
+  error: string | null
   onViewReceipt: (transaction: Transaction) => void
 }
 
@@ -20,7 +22,7 @@ function isToday(date: Date): boolean {
   )
 }
 
-export function TransactionHistory({ transactions, onViewReceipt }: TransactionHistoryProps) {
+export function TransactionHistory({ transactions, isLoading, error, onViewReceipt }: TransactionHistoryProps) {
   const [filter, setFilter] = useState<HistoryFilter>('today')
   const [query, setQuery] = useState('')
 
@@ -93,7 +95,11 @@ export function TransactionHistory({ transactions, onViewReceipt }: TransactionH
         />
       </div>
 
-      {visible.length === 0 ? (
+      {isLoading ? (
+        <p className="py-8 text-center text-sm text-gray-500">Memuat riwayat...</p>
+      ) : error ? (
+        <p className="py-8 text-center text-sm text-red-600">{error}</p>
+      ) : visible.length === 0 ? (
         <p className="py-8 text-center text-sm text-gray-400">Belum ada transaksi</p>
       ) : (
         <ul className="mt-4 divide-y divide-gray-100">
