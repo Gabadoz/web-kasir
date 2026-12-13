@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import * as transactionService from "../services/transactionService.js";
-import type { CreateTransactionRequest } from "../types/transaction.js";
+import { createTransactionSchema } from "../schemas/transactionSchema.js";
 
 export async function getTransactions(req: Request, res: Response) {
   try {
@@ -13,27 +13,14 @@ export async function getTransactions(req: Request, res: Response) {
 }
 
 export async function createTransaction(req: Request, res: Response) {
-  const { items, paid } = req.body as CreateTransactionRequest;
+  const parsed = createTransactionSchema.safeParse(req.body);
 
-  if (!Array.isArray(items) || items.length === 0) {
-    res.status(400).json({ message: "items wajib berupa array tidak kosong" });
+  if (!parsed.success) {
+    res.status(400).json({ message: parsed.error.issues[0].message });
     return;
   }
 
-  const isItemValid = items.every(
-    (item) =>
-      Number.isInteger(item.productId) &&
-      item.productId > 0 &&
-      Number.isInteger(item.quantity) &&
-      item.quantity > 0,
-  );
-
-  if (!isItemValid || !Number.isInteger(paid) || paid < 0) {
-    res.status(400).json({
-      message: "productId, quantity, dan paid harus bilangan bulat yang valid",
-    });
-    return;
-  }
+  const { items, paid } = parsed.data;
 
   const productIds = items.map((item) => item.productId);
   if (new Set(productIds).size !== productIds.length) {

@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import * as productService from "../services/productService.js";
-import type { CreateProductRequest } from "../types/product.js";
+import { productSchema } from "../schemas/productSchema.js";
 
 export async function getProducts(req: Request, res: Response) {
   try {
@@ -13,22 +13,14 @@ export async function getProducts(req: Request, res: Response) {
 }
 
 export async function createProduct(req: Request, res: Response) {
-  const { name, price, stock, image } = req.body as CreateProductRequest;
+  const parsed = productSchema.safeParse(req.body);
 
-  if (
-    typeof name !== "string" ||
-    name.trim() === "" ||
-    !Number.isInteger(price) ||
-    price < 0 ||
-    !Number.isInteger(stock) ||
-    stock < 0 ||
-    (image !== undefined && image !== null && typeof image !== "string")
-  ) {
-    res.status(400).json({
-      message: "name, price, stock, dan image harus valid",
-    });
+  if (!parsed.success) {
+    res.status(400).json({ message: parsed.error.issues[0].message });
     return;
   }
+
+  const { name, price, stock, image } = parsed.data;
 
   try {
     const product = await productService.createProduct({
@@ -46,27 +38,20 @@ export async function createProduct(req: Request, res: Response) {
 
 export async function updateProduct(req: Request, res: Response) {
   const productId = Number(req.params.id);
-  const { name, price, stock, image } = req.body as CreateProductRequest;
 
   if (!Number.isInteger(productId) || productId < 1) {
     res.status(400).json({ message: "id produk tidak valid" });
     return;
   }
 
-  if (
-    typeof name !== "string" ||
-    name.trim() === "" ||
-    !Number.isInteger(price) ||
-    price < 0 ||
-    !Number.isInteger(stock) ||
-    stock < 0 ||
-    (image !== undefined && image !== null && typeof image !== "string")
-  ) {
-    res.status(400).json({
-      message: "name, price, stock, dan image harus valid",
-    });
+  const parsed = productSchema.safeParse(req.body);
+
+  if (!parsed.success) {
+    res.status(400).json({ message: parsed.error.issues[0].message });
     return;
   }
+
+  const { name, price, stock, image } = parsed.data;
 
   try {
     const product = await productService.updateProduct(productId, {
