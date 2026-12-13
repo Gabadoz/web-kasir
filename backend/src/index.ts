@@ -5,6 +5,8 @@ import express, {
   type Response
 } from "express";
 import { pool, testConnection } from "./db/connection.js";
+import { supabase } from "./config/supabase.js"
+import { upload } from "./middlewares/upload.js"
 import type { CreateProductRequest, Product } from "./types/product.js";
 import type {
   CreateTransactionRequest,
@@ -12,34 +14,6 @@ import type {
   TransactionItem,
 } from "./types/transaction.js";
 import multer from "multer";
-import { createClient } from "@supabase/supabase-js";
-
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseSecretKey = process.env.SUPABASE_SECRET_KEY;
-
-if (!supabaseUrl || !supabaseSecretKey) {
-  throw new Error(
-    "SUPABASE_URL dan SUPABASE_SECRET_KEY wajib diisi di backend/.env",
-  );
-}
-
-const supabase = createClient(supabaseUrl, supabaseSecretKey, {
-  auth: { persistSession: false },
-});
-
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: 2 * 1024 * 1024 },
-  fileFilter: (req, file, callback) => {
-    const allowedMimeTypes = ["image/jpeg", "image/png", "image/webp"];
-
-    if (allowedMimeTypes.includes(file.mimetype)) {
-      callback(null, true);
-    } else {
-      callback(new Error("Format gambar harus JPG, PNG, atau WebP"));
-    }
-  },
-});
 
 const app: Express = express();
 const PORT = 3000;
