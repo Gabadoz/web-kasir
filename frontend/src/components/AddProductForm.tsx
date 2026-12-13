@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import type { Product } from '@/types/product'
 import { apiUrl } from '@/config/api'
 
@@ -16,6 +16,21 @@ export function AddProductForm({ onProductAdded, initialProduct, onCancel }: Add
     const [error, setError] = useState<string | null>(null)
     const [isSubmitting, setIsSubmitting] = useState(false)
 
+    const [selectedFile, setSelectedFile] = useState<File | null>(null)
+    const [filePreviewUrl, setFilePreviewUrl] = useState<string | null>(null)
+    const fileInputRef = useRef<HTMLInputElement>(null)
+
+    const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+        if (filePreviewUrl) {
+            URL.revokeObjectURL(filePreviewUrl)
+        }
+        const file = event.target.files?.[0] ?? null
+        setSelectedFile(file)
+        setFilePreviewUrl(file ? URL.createObjectURL(file) : null)
+    }
+
+    const previewUrl = filePreviewUrl ?? (image.trim() === '' ? null : image.trim())
+
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (isSubmitting) return
@@ -23,18 +38,38 @@ export function AddProductForm({ onProductAdded, initialProduct, onCancel }: Add
     setIsSubmitting(true)
     setError(null)
     try {
+        let uploadedImageUrl: string | null = null
+
+        if (selectedFile) {
+            const formData = new FormData()
+            formData.append('image', selectedFile)
+
+            const uploadResponse = await fetch(apiUrl('/uploads'), {
+                method: 'POST',
+                body: formData,
+            })
+
+            if (!uploadResponse.ok) {
+                const uploadErrorData = (await uploadResponse.json()) as { message: string }
+                throw new Error(uploadErrorData.message)
+            }
+
+            const uploadData = (await uploadResponse.json()) as { url: string }
+            uploadedImageUrl = uploadData.url
+        }
+
         const response = await fetch(
-        initialProduct ? apiUrl(`/products/${initialProduct.id}`) : apiUrl('/products'),
-        {
-        method: initialProduct ? 'PUT' : 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            name: name.trim(),
-            price: Number(price),
-            stock: Number(stock),
-            image: image.trim() === '' ? null : image.trim(),
-        }),
-        })
+            initialProduct ? apiUrl(`/products/${initialProduct.id}`) : apiUrl('/products'),
+            {
+                method: initialProduct ? 'PUT' : 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: name.trim(),
+                    price: Number(price),
+                    stock: Number(stock),
+                    image: uploadedImageUrl ?? (image.trim() === '' ? null : image.trim()),
+                }),
+            })
 
         if (!response.ok) {
         const errorData = (await response.json()) as { message: string }
@@ -45,6 +80,14 @@ export function AddProductForm({ onProductAdded, initialProduct, onCancel }: Add
         setPrice('')
         setStock('')
         setImage('')
+        setSelectedFile(null)
+        if (filePreviewUrl) {
+            URL.revokeObjectURL(filePreviewUrl)
+        }
+        setFilePreviewUrl(null)
+        if (fileInputRef.current) {
+            fileInputRef.current.value = ''
+        }
         await onProductAdded()
     } catch (err) {
         setError(
@@ -130,6 +173,27 @@ text-gray-700">
             className={inputClassName}
             />
         </div>
+        </div>
+
+        <div className='mt-4'>
+            <label htmlFor="product-image-file" className='mb-1 text-sm font-medium text-gray-700'>
+                Upload Gambar (Optional)
+            </label>
+            <input
+            ref={fileInputRef}
+            id='product-image-file'
+            type='file'
+            accept='image/jpeg,image/png,image/webp'
+            onChange={handleFileChange}
+            className={inputClassName}
+            />
+            {previewUrl && (
+                <img
+                src={previewUrl}
+                alt="Pratinjau gambar produk"
+                className='mt-3 h-32 w-full rounded-md object-cover'
+                />
+            )}
         </div>
 
         <button
