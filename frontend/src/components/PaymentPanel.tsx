@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { formatRupiah } from "@/utils/format";
+import { calculateChange, canCompletePayment } from "@/utils/payment";
 
 interface PaymentPanelProps {
     total: number
@@ -13,8 +14,8 @@ export function PaymentPanel({ total, onProcess, isProcessing }: PaymentPanelPro
     const [digits, setDigits] = useState('')
 
     const paid = digits === '' ? 0 : Number(digits)
-    const change = paid - total
-    const canPay = total > 0 && paid >= total
+    const change = calculateChange(paid, total)
+    const canPay = canCompletePayment(paid, total)
     const handleInput = (value: string) => {
         setDigits(value.replace(/\D/g, ''))
     }
