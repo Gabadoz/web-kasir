@@ -73,7 +73,7 @@ export function ReceiptModal({ transaction, onClose }: ReceiptModalProps) {
         <button
           type="button"
           onClick={onClose}
-          className="mt-4 w-full rounded-md bg-gray-900 py-2.5 text-sm font-semibold text-white hover:bg-gray-700"
+          className="mt-4 w-full rounded-md bg-gray-900 py-2.5 text-sm font-semibold text-white hover:bg-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-900"
         >
           Transaksi Baru
         </button>

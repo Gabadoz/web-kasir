@@ -180,16 +180,16 @@ text-gray-700">
         <button
         type="submit"
         disabled={isSubmitting}
-        className="mt-4 w-full rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500"
+        className="mt-4 w-full rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
         >
-        {isSubmitting ? 'Menyimpan...' : initialProduct ? 'Simpan Perubahan' : 'Tambah Produk'}
+        {isSubmitting ? 'Menyimpan…' : initialProduct ? 'Simpan Perubahan' : 'Tambah Produk'}
         </button>
         {initialProduct && onCancel && (
             <button
                 type='button'
                 onClick={onCancel}
                 disabled={isSubmitting}
-                className='mt-2 w-full rounded-md border border-gray-300 px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500'
+                className='mt-2 w-full rounded-md border border-gray-300 px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500'
             >
                 Batal
             </button>
