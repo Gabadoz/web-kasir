@@ -1,5 +1,5 @@
 import { apiUrl } from "@/config/api";
-import type { Product } from "@/types/product";
+import type { Product } from "@web-kasir/shared";
 
 export type ProductInput = Omit<Product, "id">;
 

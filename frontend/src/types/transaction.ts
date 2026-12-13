@@ -1,21 +1,5 @@
-export interface TransactionItem {
-    productId: number
-    name: string
-    price: number
-    quantity: number
-    subtotal: number
-}
-export interface Transaction {
-    id: string
-    createdAt: Date
-    items: TransactionItem[]
-    subtotal: number
-    tax: number
-    total: number
-    paid: number
-    change: number
-}
+import type { Transaction } from "@web-kasir/shared";
 
-export interface StoredTransaction extends Omit<Transaction, 'createdAt'> {
-    createdAt: string
-}
+export type StoredTransaction = Omit<Transaction, "createdAt"> & {
+  createdAt: string;
+};

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Transaction } from '@/types/transaction'
+import type { Transaction } from '@web-kasir/shared'
 import { formatRupiah } from '@/utils/format'
 import { exportTransactionsCsv } from '@/utils/exportCsv'
 

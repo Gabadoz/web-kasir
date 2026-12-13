@@ -1,10 +1,10 @@
 import { pool } from "../db/connection.js";
-import type { Product } from "../types/product.js";
 import type {
+  Product,
   Transaction,
   TransactionItem,
   TransactionItemInput,
-} from "../types/transaction.js";
+} from "@web-kasir/shared";
 
 export type CreateTransactionResult =
   | { ok: true; transaction: Transaction }

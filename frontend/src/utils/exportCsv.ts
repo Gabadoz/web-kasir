@@ -1,4 +1,4 @@
-import type { Transaction } from '../types/transaction'
+import type { Transaction } from '@web-kasir/shared'
 
 function escapeCsv(value: string | number): string {
   const text = String(value)

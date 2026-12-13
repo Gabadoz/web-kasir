@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { CartLine } from "@/types/cart";
-import type { Product } from "@/types/product";
+import type { Product } from "@web-kasir/shared";
 
 export function useCart() {
   const [cart, setCart] = useState<CartLine[]>([]);

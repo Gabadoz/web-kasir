@@ -1,4 +1,4 @@
-import type { Product } from '@/types/product'
+import type { Product } from '@web-kasir/shared'
 import { formatRupiah } from '@/utils/format'
 
 interface ProductCardProps {

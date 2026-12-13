@@ -1,5 +1,5 @@
 import { pool } from "../db/connection.js";
-import type { CreateProductRequest, Product } from "../types/product.js";
+import type { CreateProductRequest, Product } from "@web-kasir/shared";
 
 export async function getAllProducts(): Promise<Product[]> {
   const result = await pool.query<Product>(

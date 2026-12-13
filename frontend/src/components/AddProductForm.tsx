@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import type { Product } from '@/types/product'
+import type { Product } from '@web-kasir/shared'
 import { createProduct, updateProduct, uploadProductImage } from '@/services/productService'
 
 interface AddProductFormProps {

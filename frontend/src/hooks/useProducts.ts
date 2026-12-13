@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Product } from "@/types/product";
+import type { Product } from "@web-kasir/shared";
 import {
   getProducts,
   deleteProduct as deleteProductRequest,

@@ -1,5 +1,6 @@
 import { apiUrl } from "@/config/api";
-import type { StoredTransaction, Transaction } from "@/types/transaction";
+import type { Transaction } from "@web-kasir/shared";
+import type { StoredTransaction } from "@/types/transaction";
 
 export interface CreateTransactionItemInput {
   productId: number;
