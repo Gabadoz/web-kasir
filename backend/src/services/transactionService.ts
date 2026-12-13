@@ -131,10 +131,10 @@ export async function createTransaction(
       return { ok: false, reason: "UNDERPAID" };
     }
 
-    const countResult = await client.query<{ count: number }>(
-      "SELECT COUNT(*)::int AS count FROM transactions",
+    const sequenceResult = await client.query<{ nextval: string }>(
+      "SELECT nextval('trx_seq') AS nextval",
     );
-    const transactionId = `TRX-${String(countResult.rows[0].count + 1).padStart(
+    const transactionId = `TRX-${String(sequenceResult.rows[0].nextval).padStart(
       4,
       "0",
     )}`;

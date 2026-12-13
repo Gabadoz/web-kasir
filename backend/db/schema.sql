@@ -28,3 +28,18 @@ CREATE TABLE
         quantity INTEGER NOT NULL CHECK (quantity > 0),
         subtotal INTEGER NOT NULL CHECK (subtotal >= 0)
     );
+
+CREATE SEQUENCE IF NOT EXISTS trx_seq START WITH 1;
+
+SELECT setval(
+    'trx_seq',
+    COALESCE(
+        (
+            SELECT MAX(CAST(SUBSTRING(id FROM 5) AS INTEGER))
+            FROM transactions
+            WHERE id ~ '^TRX-[0-9]+$'
+        ),
+        0
+    ) + 1,
+    false
+);
