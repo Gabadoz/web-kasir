@@ -27,8 +27,8 @@ app.use("/api/products", productRoutes);
 
 app.use("/api/uploads", uploadRoutes);
 
-app.use(errorHandler);
-
 app.use("/api/transactions", transactionRoutes);
+
+app.use(errorHandler);
 
 export { app };
