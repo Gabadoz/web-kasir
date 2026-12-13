@@ -7,7 +7,8 @@ import { pool, testConnection } from "./db/connection.js";
 import { supabase } from "./config/supabase.js";
 import { upload } from "./middlewares/upload.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
-import type { CreateProductRequest, Product } from "./types/product.js";
+import { productRoutes } from "./routes/productRoutes.js";
+import type { Product } from "./types/product.js";
 import type {
   CreateTransactionRequest,
   Transaction,
@@ -24,129 +25,7 @@ app.get("/", (req: Request, res: Response) => {
   res.json({ message: "POS Kasir API jalan" });
 });
 
-app.get("/api/products", async (req: Request, res: Response) => {
-  try {
-    const result = await pool.query(
-      "SELECT id, name, price, stock, image FROM products ORDER BY id",
-    );
-    res.json(result.rows);
-  } catch (error) {
-    console.error("Gagal mengambil products:", error);
-    res.status(500).json({ message: "Gagal mengambil products" });
-  }
-});
-
-app.post("/api/products", async (req: Request, res: Response) => {
-  const { name, price, stock, image } = req.body as CreateProductRequest;
-
-  if (
-    typeof name !== "string" ||
-    name.trim() === "" ||
-    !Number.isInteger(price) ||
-    price < 0 ||
-    !Number.isInteger(stock) ||
-    stock < 0 ||
-    (image !== undefined && image !== null && typeof image !== "string")
-  ) {
-    res.status(400).json({
-      message: "name, price, stock, dan image harus valid",
-    });
-    return;
-  }
-
-  try {
-    const result = await pool.query<Product>(
-      `INSERT INTO products (name, price, stock, image)
-      VALUES ($1, $2, $3, $4)
-      RETURNING id, name, price, stock, image`,
-      [name.trim(), price, stock, image ?? null],
-    );
-    res.status(201).json(result.rows[0]);
-  } catch (error) {
-    console.error("Gagal menambahkan product:", error);
-    res.status(500).json({ message: "Gagal menambahkan product" });
-  }
-});
-
-app.put("/api/products/:id", async (req: Request, res: Response) => {
-  const productId = Number(req.params.id);
-  const { name, price, stock, image } = req.body as CreateProductRequest;
-
-  if (!Number.isInteger(productId) || productId < 1) {
-    res.status(400).json({ message: "id produk tidak valid" });
-    return;
-  }
-
-  if (
-    typeof name !== "string" ||
-    name.trim() === "" ||
-    !Number.isInteger(price) ||
-    price < 0 ||
-    !Number.isInteger(stock) ||
-    stock < 0 ||
-    (image !== undefined && image !== null && typeof image !== "string")
-  ) {
-    res.status(400).json({
-      message: "name, price, stock, dan image harus valid",
-    });
-    return;
-  }
-
-  try {
-    const result = await pool.query<Product>(
-      `UPDATE products
-         SET name = $1, price = $2, stock = $3, image = $4
-         WHERE id = $5
-         RETURNING id, name, price, stock, image`,
-      [name.trim(), price, stock, image ?? null, productId],
-    );
-
-    if (result.rows.length === 0) {
-      res.status(404).json({ message: "Produk tidak ditemukan" });
-      return;
-    }
-
-    res.json(result.rows[0]);
-  } catch (error) {
-    console.error("Gagal mengupdate product:", error);
-    res.status(500).json({ message: "Gagal mengupdate product" });
-  }
-});
-
-app.delete("/api/products/:id", async (req: Request, res: Response) => {
-  const productId = Number(req.params.id);
-
-  if (!Number.isInteger(productId) || productId < 1) {
-    res.status(400).json({ message: "id produk tidak valid" });
-    return;
-  }
-
-  try {
-    const result = await pool.query(
-      "DELETE FROM products WHERE id = $1 RETURNING id",
-      [productId],
-    );
-
-    if (result.rows.length === 0) {
-      res.status(404).json({ message: "Produk tidak ditemukan" });
-      return;
-    }
-
-    res.json({ message: "Produk berhasil dihapus" });
-  } catch (error) {
-    const pgError = error as { code?: string };
-
-    if (pgError.code === "23503") {
-      res.status(409).json({
-        message: "Produk sudah digunakan dalam transaksi",
-      });
-      return;
-    }
-
-    console.error("Gagal menghapus product:", error);
-    res.status(500).json({ message: "Gagal menghapus product" });
-  }
-});
+app.use("/api/products", productRoutes);
 
 app.post(
   "/api/uploads",
