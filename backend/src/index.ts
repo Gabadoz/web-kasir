@@ -1,19 +1,19 @@
 import express, {
   type Express,
-  type NextFunction,
   type Request,
   type Response
 } from "express";
 import { pool, testConnection } from "./db/connection.js";
-import { supabase } from "./config/supabase.js"
-import { upload } from "./middlewares/upload.js"
+import { supabase } from "./config/supabase.js";
+import { upload } from "./middlewares/upload.js";
+import { errorHandler } from "./middlewares/errorHandler.js";
 import type { CreateProductRequest, Product } from "./types/product.js";
 import type {
   CreateTransactionRequest,
   Transaction,
   TransactionItem,
 } from "./types/transaction.js";
-import multer from "multer";
+
 
 const app: Express = express();
 const PORT = 3000;
@@ -193,23 +193,7 @@ app.post(
   },
 );
 
-app.use((error: Error, _req: Request, res: Response, next: NextFunction) => {
-  if (error instanceof multer.MulterError) {
-    const message =
-      error.code === "LIMIT_FILE_SIZE"
-        ? "Ukuran gambar maksimal 2 MB"
-        : error.message;
-    res.status(400).json({ message });
-    return;
-  }
-
-  if (error.message === "Format gambar harus JPG, PNG, atau WebP") {
-    res.status(400).json({ message: error.message });
-    return;
-  }
-
-  next(error);
-});
+app.use(errorHandler);
 
 app.get("/api/transactions", async (req: Request, res: Response) => {
   try {
